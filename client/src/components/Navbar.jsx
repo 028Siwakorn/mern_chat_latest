@@ -8,36 +8,35 @@ import {
   UserPlus,
 } from "lucide-react";
 import { useAuthStore } from "../store/useAuthStore";
-import { Link, useLocation } from "react-router"; // แนะนำให้ใช้ useLocation เพื่อเช็ค active page อัตโนมัติ
+import { Link, useLocation } from "react-router";
 
 const Navbar = () => {
   const { authUser, logOut } = useAuthStore();
-  const location = useLocation(); // ดึง path ปัจจุบันมาเช็ค active state
+  const location = useLocation();
 
-  // ฟังก์ชันช่วยกำหนด Class (ปรับปรุงเล็กน้อย)
   const getButtonClass = (path) => {
     const isActive = location.pathname === path;
     const baseClass =
       "flex items-center gap-2 text-sm transition-all px-3 py-2 rounded-lg border ";
 
     if (isActive) {
-      return baseClass + "text-white bg-white/10 border-white/20 shadow-sm";
+      return baseClass + "text-primary bg-base-content/10 border-base-content/20 shadow-sm";
     }
     return (
       baseClass +
-      "text-slate-300 hover:text-white bg-transparent hover:bg-white/5 border-transparent"
+      "text-base-content/80 hover:text-base-content bg-transparent hover:bg-base-content/5 border-transparent"
     );
   };
 
   return (
-    <header className="flex justify-between items-center px-6 py-4 bg-[#181c23] border-b border-white/5 shrink-0 sticky top-0 z-50">
+    <header className="flex justify-between items-center px-6 py-4 bg-base-200 border-b border-base-300 shrink-0 sticky top-0 z-50">
       {/* --- โลโก้ซ้ายบน --- */}
       <Link
         to="/"
-        className="flex items-center gap-2 font-medium text-white cursor-pointer hover:opacity-80 transition-opacity"
+        className="flex items-center gap-2 font-medium text-base-content cursor-pointer hover:opacity-80 transition-opacity"
       >
-        <div className="w-8 h-8 rounded-lg bg-[#ff7b5c]/10 flex items-center justify-center">
-          <MessageSquare className="w-4 h-4 text-[#ff7b5c]" />
+        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+          <MessageSquare className="w-4 h-4 text-primary" />
         </div>
         <span className="tracking-tight">SE Chat</span>
       </Link>
@@ -58,10 +57,10 @@ const Navbar = () => {
               <span className="hidden sm:inline">Profile</span>
             </Link>
 
-            {/* ปุ่ม Logout (ใช้เป็น button เพราะต้องยิง function) */}
+            {/* ปุ่ม Logout */}
             <button
               onClick={logOut}
-              className="flex items-center gap-2 text-sm text-slate-400 hover:text-red-400 transition-colors px-3 py-2"
+              className="flex items-center gap-2 text-sm text-base-content/60 hover:text-error transition-colors px-3 py-2"
             >
               <X className="w-4 h-4" />
               <span className="hidden sm:inline">Logout</span>
@@ -75,10 +74,10 @@ const Navbar = () => {
               <span className="hidden sm:inline">Login</span>
             </Link>
 
-            {/* ปุ่ม Register (เน้นสีส้มให้เด่น) */}
+            {/* ปุ่ม Register */}
             <Link
               to="/register"
-              className="flex items-center gap-2 text-sm bg-[#ff7b5c] hover:bg-[#ff6a47] text-white px-3 py-2 rounded-lg transition-colors"
+              className="flex items-center gap-2 text-sm bg-primary hover:opacity-90 text-primary-content px-3 py-2 rounded-lg transition-colors"
             >
               <UserPlus className="w-4 h-4" />
               <span className="hidden sm:inline">Register</span>

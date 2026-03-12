@@ -46,27 +46,87 @@ exports.sendMessage = async (req, res) => {
   try {
     const { id: recipientId } = req.params;
     if (!recipientId) {
-      return res.status(400).jsn({ message: "Reciient Id is missing" });
+      return res.status(400).json({ message: "Recipient Id is missing" });
     }
     const senderId = req.user._id;
-    const { text, file } = req.body;
-    let fileUrl = "";
-    if (file) {
-      const uploadResponse = await cloudinary.uploader.upload(file);
-      fileUrl = uploadResponse.secure_url;
+    const { text, image } = req.body;
+
+    let imageUrl = "";
+    if (image) {
+      const uploadResponse = await cloudinary.uploader.upload(image);
+      imageUrl = uploadResponse.secure_url;
     }
-    const newMessage = await new MessageModel({
+
+    const newMessage = await MessageModel.create({
       senderId,
       recipientId,
       text,
-      file: fileUrl,
+      image: imageUrl,
     });
 
-    await newMessage.save();
-    res.json({ message: newMessage });
+    // Emit socket event for realtime delivery
+    const receiverSocketId = getReceiverSocketId(recipientId);
+    if (receiverSocketId) {
+      io.to(receiverSocketId).emit("newMessage", newMessage);
+    }
+
+    res.json(newMessage);
   } catch (error) {
+    console.error("sendMessage error:", error);
     res
       .status(500)
       .json({ message: "Internal Server Error while sending message" });
+  }
+};
+
+exports.deleteMessage = async (req, res) => {
+  try {
+    const { id: messageId } = req.params;
+    const userId = req.user._id;
+
+    const message = await MessageModel.findById(messageId);
+    if (!message) {
+      return res.status(404).json({ message: "Message not found" });
+    }
+
+    // Only the sender can delete their own message
+    if (message.senderId.toString() !== userId.toString()) {
+      return res
+        .status(403)
+        .json({ message: "You can only delete your own messages" });
+    }
+
+    // If message has a cloudinary image, delete it too
+    if (message.image) {
+      try {
+        const publicId = message.image.split("/").pop().split(".")[0];
+        await cloudinary.uploader.destroy(publicId);
+      } catch (err) {
+        console.error("Failed to delete image from cloudinary:", err);
+      }
+    }
+
+    await MessageModel.findByIdAndDelete(messageId);
+
+    // Notify the other user in realtime
+    const receiverSocketId = getReceiverSocketId(
+      message.recipientId.toString()
+    );
+    if (receiverSocketId) {
+      io.to(receiverSocketId).emit("messageDeleted", { messageId });
+    }
+
+    // Also notify sender's other tabs/devices
+    const senderSocketId = getReceiverSocketId(message.senderId.toString());
+    if (senderSocketId) {
+      io.to(senderSocketId).emit("messageDeleted", { messageId });
+    }
+
+    res.json({ message: "Message deleted successfully" });
+  } catch (error) {
+    console.error("deleteMessage error:", error);
+    res
+      .status(500)
+      .json({ message: "Internal Server Error while deleting message" });
   }
 };

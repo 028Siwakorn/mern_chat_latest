@@ -4,7 +4,7 @@ const { Schema, model } = mongoose;
 const messageSchema = Schema(
   {
     text: { type: String },
-    file: { type: String },
+    image: { type: String },
     senderId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

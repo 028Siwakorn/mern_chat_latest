@@ -34,6 +34,21 @@ io.on("connection", (socket) => {
   }
   io.emit("getOnlineUsers", Object.keys(userSocketMap));
 
+    // Relay typing events to the recipient
+    socket.on("typing", ({ recipientId }) => {
+      const receiverSocketId = userSocketMap[recipientId];
+      if (receiverSocketId) {
+        io.to(receiverSocketId).emit("userTyping", { senderId: userId });
+      }
+    });
+
+    socket.on("stopTyping", ({ recipientId }) => {
+      const receiverSocketId = userSocketMap[recipientId];
+      if (receiverSocketId) {
+        io.to(receiverSocketId).emit("userStopTyping", { senderId: userId });
+      }
+    });
+
   socket.on("disconnect", () => {
     console.log("A user disconnected:", socket.id);
     delete userSocketMap[userId];
